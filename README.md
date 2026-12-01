@@ -40,8 +40,7 @@ hearing and speaking, and the thinking happens there.
    Put the `export` line in `~/.zshrc` to make it stick.
 
 Anyone on your network can then use that Ollama, so keep it on a trusted home network.
-The GX10 can also run much bigger models than the Mac: pull one there and set `LLM_MODEL` to its name
-(pull it on the GX10 first).
+The GX10 can also run much bigger models than the Mac: pull one there and set `LLM_MODEL` to its name.
 
 ## Tweaks
 - Smaller/faster brain: `LLM_MODEL=qwen3.5:2b uv run jarvis.py`
