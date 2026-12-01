@@ -35,13 +35,35 @@ uv run main.py demo/*.wav            # ...run JARVIS on them without a mic
 ```
 Each reply is also saved as `replies/reply_01.wav`, `reply_02.wav` and so on.
 
-Test each piece on its own, like the video does:
-```bash
-uv run mouth.py            # JARVIS says a test sentence
-uv run ears.py             # records 5 s and prints what it heard (or: uv run ears.py file.wav)
-uv run brain.py            # memory test: tells it a name, then asks for it
-uv run skills.py           # time and date answers
-```
+## Testing
+Test one piece at a time, so if something breaks you know which one. Run everything
+from this folder in Terminal.
+
+**1. Setup.** If Ollama runs on the GX10, first `export OLLAMA_HOST=http://<GX10-IP>:11434`.
+Then `./setup.sh`. It should end with "Done" (and, for the GX10, "Found qwen3.5:4b there").
+
+**2. Mouth (speakers).** `uv run mouth.py`. You should hear a British voice say
+"Good evening. I am JARVIS..."
+
+**3. Ears (microphone).** `uv run ears.py`. Press Enter and talk for 5 seconds; it
+prints what you said. The first time, macOS asks to let Terminal use the microphone:
+click Allow and run it again.
+
+**4. Brain (model and memory).** `uv run brain.py`. It greets Stan, then answers that
+your name is Stan. Run it a second time: it should say "4 messages remembered", which
+shows memory is saved.
+
+**5. Skills.** `uv run skills.py`. It prints the correct time and date, and "None" for the joke.
+
+**6. Without a mic.** `uv run demo_voice.py`, then `uv run main.py demo/*.wav`. JARVIS
+answers five spoken questions with timings. Check that it remembers the first question,
+gives the right time, and stops at "Goodbye".
+
+**7. Real conversation.** `uv run main.py`. Press Enter, ask "What's the capital of
+Australia?", press Enter. After it answers, ask "What did I just ask you?" Then say
+"Goodbye, Jarvis" to stop.
+
+**8. Clean up.** `rm memory.json` resets JARVIS's memory after testing.
 
 ## Using Ollama on another machine (e.g. the GX10)
 If Ollama already runs on another computer on your network, the Mac only does the
