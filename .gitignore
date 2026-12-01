@@ -4,3 +4,6 @@ __pycache__/
 *.wav
 .DS_Store
 uv.lock.bak
+input.wav
+replies/
+demo/

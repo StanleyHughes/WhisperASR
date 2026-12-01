@@ -30,4 +30,4 @@ else
   ollama pull "$MODEL"
 fi
 
-echo "Done. Start JARVIS with: uv run jarvis.py   (keep the same OLLAMA_HOST set)"
+echo "Done. Start JARVIS with: uv run main.py   (keep the same OLLAMA_HOST set)"

@@ -10,12 +10,38 @@ Nothing leaves your Mac: no API keys, no cloud.
 | Mouth | Kokoro via kokoro-onnx, voice `bm_george` |
 | Mic/speaker | sounddevice                     |
 
+## Files (same layout as the video)
+| File | Job |
+|------|-----|
+| `ears.py` | Records the mic and transcribes with `whisper-cli` |
+| `mouth.py` | Speaks with Kokoro and saves the audio |
+| `brain.py` | Talks to Ollama; the message list is the memory |
+| `skills.py` | Answers what the model can't know (time, date) in code |
+| `main.py` | The loop: listen, hear, think, speak, with a stopwatch per step |
+| `demo_voice.py` | Makes five demo questions with a second voice (`af_heart`) |
+
 ## Run
 ```bash
-./setup.sh          # once: installs tools, downloads ~4 GB of models
-uv run jarvis.py    # press Enter to talk, Enter to stop
+./setup.sh                 # once: installs tools, downloads models
+uv run main.py             # press Enter, talk, press Enter. Say "goodbye" to stop.
 ```
-macOS will ask for microphone permission for your terminal the first time.
+macOS asks for microphone permission for Terminal the first time.
+
+Other ways to run it:
+```bash
+RECORD_SECONDS=5 uv run main.py      # fixed 5-second recording, as in the video
+uv run demo_voice.py                 # make demo questions, then...
+uv run main.py demo/*.wav            # ...run JARVIS on them without a mic
+```
+Each reply is also saved as `replies/reply_01.wav`, `reply_02.wav` and so on.
+
+Test each piece on its own, like the video does:
+```bash
+uv run mouth.py            # JARVIS says a test sentence
+uv run ears.py             # records 5 s and prints what it heard (or: uv run ears.py file.wav)
+uv run brain.py            # memory test: tells it a name, then asks for it
+uv run skills.py           # time and date answers
+```
 
 ## Using Ollama on another machine (e.g. the GX10)
 If Ollama already runs on another computer on your network, the Mac only does the
@@ -35,18 +61,23 @@ hearing and speaking, and the thinking happens there.
    ```bash
    export OLLAMA_HOST=http://192.168.1.50:11434
    ./setup.sh           # skips installing Ollama, checks the GX10 has the model
-   uv run jarvis.py
+   uv run main.py
    ```
    Put the `export` line in `~/.zshrc` to make it stick.
 
 Anyone on your network can then use that Ollama, so keep it on a trusted home network.
 The GX10 can also run much bigger models than the Mac: pull one there and set `LLM_MODEL` to its name.
 
+## Adding a skill
+Add a check to `skill()` in `skills.py` that returns a sentence, or `None` to let the
+model answer. The video suggests weather, timers and opening your own apps next.
+
 ## Tweaks
-- Smaller/faster brain: `LLM_MODEL=qwen3.5:2b uv run jarvis.py`
+- Smaller/faster brain: `LLM_MODEL=qwen3.5:2b uv run main.py`
 - Better transcription: download `ggml-small.en.bin` and set `WHISPER_MODEL=models/ggml-small.en.bin`
-- Different voice: `VOICE=af_heart uv run jarvis.py`
+- Different voice: `VOICE=af_heart uv run main.py`
 
 ## Differences from the video
-- Push-to-talk with Enter (the video's server had no mic; on a Mac you talk directly).
+- Push-to-talk by default (Enter to start and stop) instead of a fixed 5 seconds; `RECORD_SECONDS=5` gives the video's behaviour.
+- `OLLAMA_HOST` lets the brain run on another machine.
 - whisper.cpp from Homebrew instead of building it with cmake; it uses Apple's Metal GPU automatically.
