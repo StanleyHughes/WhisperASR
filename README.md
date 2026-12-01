@@ -97,6 +97,28 @@ starts, so it remembers you next time. It keeps the last 40 messages (change wit
 
 To make it forget everything: `rm memory.json`
 
+## Choosing the model
+JARVIS uses `qwen3.5:2b` by default: fast, and light enough for any machine.
+Pull it on whichever machine runs Ollama (the GX10 if you use `OLLAMA_HOST`):
+```bash
+ollama pull qwen3.5:2b
+```
+The name is `qwen3.5`, not `qwen3.6`; Ollama has no `qwen3.6:2b`.
+
+**Trade-off:** in the video the 2B model sometimes got facts wrong (it said the capital
+of Australia is Sydney), while the 4B model was right every time but about half as fast.
+To use the 4B model:
+```bash
+ollama pull qwen3.5:4b                   # on the Ollama machine, once
+LLM_MODEL=qwen3.5:4b uv run main.py      # on the Mac, for one run
+```
+**Make it permanent** by adding it to your shell settings, then opening a new Terminal:
+```bash
+echo 'export LLM_MODEL=qwen3.5:4b' >> ~/.zshrc
+```
+Delete that line from `~/.zshrc` to go back to the 2B default. Any other model you've
+pulled in Ollama works the same way. When JARVIS starts, it prints which model it's using.
+
 ## Changing the voice
 JARVIS speaks with Kokoro's `bm_george` voice by default. Pick another with `VOICE`:
 ```bash
@@ -137,7 +159,7 @@ Add a check to `skill()` in `skills.py` that returns a sentence, or `None` to le
 model answer. The video suggests weather, timers and opening your own apps next.
 
 ## Tweaks
-- Bigger, more accurate brain (the video's choice): `LLM_MODEL=qwen3.5:4b uv run main.py` (run `ollama pull qwen3.5:4b` first)
+- Bigger, more accurate brain: see [Choosing the model](#choosing-the-model)
 - Better transcription: download `ggml-small.en.bin` and set `WHISPER_MODEL=models/ggml-small.en.bin`
 - Different voice: see [Changing the voice](#changing-the-voice)
 
