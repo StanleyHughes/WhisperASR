@@ -55,7 +55,7 @@ click Allow and run it again.
 your name is Stan. Run it a second time: it should say "4 messages remembered", which
 shows memory is saved.
 
-**5. Skills.** `uv run skills.py`. It prints the correct time and date, and "None" for the joke.
+**5. Skills.** `uv run skills.py`. It prints the list of skills, then the correct time and date, the skills summary, and "None" for the joke.
 
 **6. Without a mic.** `uv run demo_voice.py`, then `uv run main.py demo/*.wav`. JARVIS
 answers five spoken questions with timings. Check that it remembers the first question,
