@@ -120,6 +120,12 @@ JARVIS switches between British and American pronunciation to match the voice.
 VOICE=af_bella uv run mouth.py
 ```
 
+**If the start or end of a reply gets cut off**, your speakers need longer to wake up
+or finish. Add more silence around each reply (in seconds), for example:
+```bash
+AUDIO_LEAD_IN=1.0 AUDIO_TAIL=1.0 uv run main.py
+```
+
 **Make it permanent** by adding it to your shell settings, then opening a new Terminal:
 ```bash
 echo 'export VOICE=af_bella' >> ~/.zshrc
