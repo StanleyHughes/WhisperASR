@@ -16,6 +16,7 @@ Nothing leaves your Mac: no API keys, no cloud.
 | `ears.py` | Records the mic and transcribes with `whisper-cli` |
 | `mouth.py` | Speaks with Kokoro and saves the audio |
 | `brain.py` | Talks to Ollama; the message list is the memory |
+| `wake.py` | Wake word: matching it, and changing it while JARVIS runs |
 | `skills.py` | Answers what the model can't know (time, date) in code |
 | `main.py` | The loop: listen, hear, think, speak, with a stopwatch per step |
 | `demo_voice.py` | Makes five demo questions with a second voice (`af_heart`) |
@@ -63,7 +64,11 @@ gives the right time, and stops at "Goodbye".
 Australia?", press Enter. After it answers, ask "What did I just ask you?" Then say
 "Goodbye, Jarvis" to stop.
 
-**8. Clean up.** `rm memory.json` resets JARVIS's memory after testing.
+**8. Wake word.** `WAKE_WORD=jarvis uv run main.py`. Say "Jarvis, what time is it?"
+(it answers), then "What time is it?" without the name (it's ignored). Then say "Jarvis,
+change your wake word to Friday" and check that "Friday, what's the date?" works.
+
+**9. Clean up.** `rm memory.json settings.json` resets JARVIS's memory and wake word.
 
 ## Using Ollama on another machine (e.g. the GX10)
 If Ollama already runs on another computer on your network, the Mac only does the
@@ -96,6 +101,40 @@ starts, so it remembers you next time. It keeps the last 40 messages (change wit
 `MAX_MESSAGES=80`), because the model rereads all of them every turn.
 
 To make it forget everything: `rm memory.json`
+
+## Wake word (hands-free)
+Give JARVIS a wake word and you don't need the keyboard: it listens all the time and
+only answers when you say the word first. Everything still runs on your Mac.
+```bash
+WAKE_WORD=jarvis uv run main.py
+```
+Then just talk:
+- **"Jarvis, what time is it?"** asks in one go.
+- **"Jarvis?"** on its own: it says "Yes, sir?" and listens for your question.
+- Anything said without the wake word is ignored (shown as `ignored:` in Terminal).
+
+**Change it while it's running**, by voice:
+- "Jarvis, change your wake word to Friday": from then on, say "Friday".
+- "Friday, set your wake word to Hey Computer": up to three words work.
+- "Friday, turn off the wake word": back to push-to-talk with Enter.
+
+A wake word you set by voice is saved in `settings.json` and used next time too.
+A `WAKE_WORD` setting overrides it at startup; `WAKE_WORD=off` starts in push-to-talk.
+To use one by default, add `export WAKE_WORD=friday` to `~/.zshrc`.
+
+The wake word only changes what JARVIS listens for; its name and personality stay
+JARVIS (set in `brain.py`).
+
+**Tuning**
+| Setting | Default | What it does |
+|---------|---------|--------------|
+| `WAKE_SENSITIVITY` | `0.75` | How close a heard word must be to the wake word (0 to 1). Lower if it misses you, raise if it wakes by mistake. |
+| `MIC_SENSITIVITY` | `3.0` | How much louder than the room you must be to count as speech. Lower for a quiet voice, raise in a noisy room. |
+| `SILENCE_SECONDS` | `0.8` | How long a pause ends your sentence. Raise if it cuts you off mid-sentence. |
+
+Short, distinctive names work best ("Jarvis", "Friday", "Computer"). Common words like
+"hey" or "okay" on their own will wake it by mistake. Don't let JARVIS hear itself
+through loud speakers: use headphones or keep the volume moderate.
 
 ## Choosing the model
 JARVIS uses `qwen3.5:2b` by default: fast, and light enough for any machine.
