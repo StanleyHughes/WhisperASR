@@ -3,7 +3,6 @@
 import os
 import subprocess
 import sys
-import threading
 
 import numpy as np
 import sounddevice as sd
@@ -18,24 +17,34 @@ RATE = 16000  # Whisper wants 16 kHz, one channel
 INPUT_WAV = os.path.join(HERE, "input.wav")
 
 
+def flush_keys() -> None:
+    """Throw away any Enter presses typed while JARVIS was busy thinking or talking."""
+    try:
+        import termios
+        termios.tcflush(sys.stdin, termios.TCIFLUSH)
+    except Exception:  # not a terminal (or Windows): nothing to flush
+        pass
+
+
 def record(seconds: float | None = None) -> str:
     """Record the mic into input.wav and return its path.
 
-    With `seconds` (as in the video, e.g. 5) it records for that long.
-    Without, it records until you press Enter again (push-to-talk).
+    Push-to-talk (default): press Enter to start, talk, press Enter to stop.
+    With `seconds` (as in the video, e.g. 5): press Enter, then it records that long.
     """
+    flush_keys()
+    input("\n[Press Enter and start talking]")
     if seconds:
+        print(f"Recording for {seconds:g} seconds...", flush=True)
         audio = sd.rec(int(seconds * RATE), samplerate=RATE, channels=1, dtype="float32")
         sd.wait()
     else:
         chunks: list[np.ndarray] = []
-        stop = threading.Event()
         with sd.InputStream(samplerate=RATE, channels=1, dtype="float32",
                             callback=lambda data, *_: chunks.append(data.copy())):
-            threading.Thread(target=lambda: (input("Listening... press Enter to stop"), stop.set()),
-                             daemon=True).start()
-            stop.wait()
+            input("Recording... press Enter when you're done")
         audio = np.concatenate(chunks) if chunks else np.zeros((0, 1), dtype="float32")
+    print("Got it, thinking...", flush=True)
     sf.write(INPUT_WAV, audio, RATE)
     return INPUT_WAV
 

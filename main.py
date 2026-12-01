@@ -1,6 +1,6 @@
 """JARVIS: listen, hear, think, speak, in a loop.
 
-Microphone:  uv run main.py            (press Enter, talk, press Enter)
+Microphone:  uv run main.py            (press Enter, talk, press Enter when done)
 Fixed 5 s:   RECORD_SECONDS=5 uv run main.py   (the video's way)
 Demo files:  uv run main.py demo/*.wav
 Say "goodbye" to stop.
@@ -26,7 +26,6 @@ def listen() -> str | None:
         return demo_files.pop(0)
     if len(sys.argv) > 1:
         return None  # demo files ran out
-    input("\n[Press Enter to talk]")
     return record(RECORD_SECONDS)
 
 
