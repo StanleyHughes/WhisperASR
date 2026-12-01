@@ -1,0 +1,12 @@
+[project]
+name = "jarvis"
+version = "0.1.0"
+description = "Fully local voice AI agent: whisper.cpp + Ollama + Kokoro"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "kokoro-onnx>=0.4",
+    "numpy",
+    "ollama>=0.4",
+    "sounddevice",
+    "soundfile",
+]
