@@ -97,6 +97,35 @@ starts, so it remembers you next time. It keeps the last 40 messages (change wit
 
 To make it forget everything: `rm memory.json`
 
+## Changing the voice
+JARVIS speaks with Kokoro's `bm_george` voice by default. Pick another with `VOICE`:
+```bash
+VOICE=af_heart uv run main.py
+```
+The first two letters of a voice name tell you its accent and gender:
+
+| Prefix | Voice |
+|--------|-------|
+| `af_` | American female |
+| `am_` | American male |
+| `bf_` | British female |
+| `bm_` | British male |
+
+Some to try: `af_heart` (the best rated), `af_bella`, `af_nicole`, `af_sarah`,
+`am_adam`, `am_michael`, `bf_emma`, `bf_isabella`, `bm_george`, `bm_lewis`.
+JARVIS switches between British and American pronunciation to match the voice.
+
+**Preview a voice** before using it: it says one test sentence.
+```bash
+VOICE=af_bella uv run mouth.py
+```
+
+**Make it permanent** by adding it to your shell settings, then opening a new Terminal:
+```bash
+echo 'export VOICE=af_bella' >> ~/.zshrc
+```
+To go back to the default, delete that line from `~/.zshrc`.
+
 ## Adding a skill
 Add a check to `skill()` in `skills.py` that returns a sentence, or `None` to let the
 model answer. The video suggests weather, timers and opening your own apps next.
@@ -104,7 +133,7 @@ model answer. The video suggests weather, timers and opening your own apps next.
 ## Tweaks
 - Smaller/faster brain: `LLM_MODEL=qwen3.5:2b uv run main.py`
 - Better transcription: download `ggml-small.en.bin` and set `WHISPER_MODEL=models/ggml-small.en.bin`
-- Different voice: `VOICE=af_heart uv run main.py`
+- Different voice: see [Changing the voice](#changing-the-voice)
 
 ## Differences from the video
 - Push-to-talk by default (Enter to start and stop) instead of a fixed 5 seconds; `RECORD_SECONDS=5` gives the video's behaviour.
