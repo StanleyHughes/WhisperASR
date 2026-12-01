@@ -68,6 +68,13 @@ hearing and speaking, and the thinking happens there.
 Anyone on your network can then use that Ollama, so keep it on a trusted home network.
 The GX10 can also run much bigger models than the Mac: pull one there and set `LLM_MODEL` to its name.
 
+## Memory between runs
+JARVIS saves the conversation to `memory.json` after every answer and loads it when it
+starts, so it remembers you next time. It keeps the last 40 messages (change with
+`MAX_MESSAGES=80`), because the model rereads all of them every turn.
+
+To make it forget everything: `rm memory.json`
+
 ## Adding a skill
 Add a check to `skill()` in `skills.py` that returns a sentence, or `None` to let the
 model answer. The video suggests weather, timers and opening your own apps next.

@@ -10,7 +10,7 @@ import os
 import sys
 import time
 
-from brain import MODEL, OLLAMA_HOST, think
+from brain import MODEL, OLLAMA_HOST, history, think
 from ears import record, transcribe
 from mouth import speak
 from skills import skill
@@ -51,6 +51,8 @@ def turn(audio: str, n: int) -> str:
 def main() -> None:
     os.makedirs(REPLIES, exist_ok=True)
     print(f"JARVIS online. Brain: {MODEL} at {OLLAMA_HOST}. Say 'goodbye' to stop.")
+    if len(history) > 1:
+        print(f"Remembering {len(history) - 1} messages from earlier (delete memory.json to forget).")
     n = 1
     while (audio := listen()) is not None:
         heard = turn(audio, n)
