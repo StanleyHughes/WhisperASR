@@ -9,6 +9,8 @@ import os
 
 import ollama
 
+import names
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODEL = os.environ.get("LLM_MODEL", "qwen3.5:2b")
 # Where Ollama runs. Default is this computer; point it at another machine,
@@ -50,7 +52,10 @@ def think(text: str) -> str:
     """Add what the user said, send the whole history, remember the answer."""
     global history
     history.append({"role": "user", "content": text})
-    response = client.chat(model=MODEL, messages=history, think=False)
+    # Tell the model the names it knows, so "say hello to my wife" uses her name.
+    known = names.summary()
+    messages = history[:1] + ([{"role": "system", "content": known}] if known else []) + history[1:]
+    response = client.chat(model=MODEL, messages=messages, think=False)
     answer = response.message.content.strip()
     history.append({"role": "assistant", "content": answer})
     history = history[:1] + history[1:][-MAX_MESSAGES:]

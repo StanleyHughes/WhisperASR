@@ -17,6 +17,7 @@ Nothing leaves your Mac: no API keys, no cloud.
 | `mouth.py` | Speaks with Kokoro and saves the audio |
 | `brain.py` | Talks to Ollama; the message list is the memory |
 | `wake.py` | Wake word: matching it, and changing it while JARVIS runs |
+| `names.py` | Names skill: remembers people's and pets' names for good |
 | `skills.py` | Answers what the model can't know (time, date) in code |
 | `main.py` | The loop: listen, hear, think, speak, with a stopwatch per step |
 | `demo_voice.py` | Makes five demo questions with a second voice (`af_heart`) |
@@ -68,7 +69,11 @@ Australia?", press Enter. After it answers, ask "What did I just ask you?" Then 
 (it answers), then "What time is it?" without the name (it's ignored). Then say "Jarvis,
 change your wake word to Friday" and check that "Friday, what's the date?" works.
 
-**9. Clean up.** `rm memory.json settings.json` resets JARVIS's memory and wake word.
+**9. Names.** `uv run main.py`. Say "Remember that my wife's name is Sarah", then
+"What's my wife's name?" (it says Sarah). Stop with "goodbye", start it again, and ask
+once more: it should still know.
+
+**10. Clean up.** `rm memory.json settings.json names.json` resets JARVIS's memory, wake word and names.
 
 ## Using Ollama on another machine (e.g. the GX10)
 If Ollama already runs on another computer on your network, the Mac only does the
@@ -192,6 +197,28 @@ AUDIO_LEAD_IN=1.0 AUDIO_TAIL=1.0 uv run main.py
 echo 'export VOICE=af_bella' >> ~/.zshrc
 ```
 To go back to the default, delete that line from `~/.zshrc`.
+
+## Remembering names
+JARVIS can remember names for good. They're saved in `names.json`, separate from the
+conversation memory, so they stay even after old messages are dropped.
+
+| Say | JARVIS |
+|-----|--------|
+| "Remember that my wife's name is Sarah." | Saves it |
+| "Remember the dog is called Max." | Saves it |
+| "Remember that Tom is my brother." | Saves it |
+| "Remember my name is Stan." or "Call me Stan." | Saves your own name |
+| "What's my wife's name?" / "What is the dog called?" | Answers from what it saved |
+| "Who is Tom?" / "Who's my brother?" / "What's my name?" | Answers from what it saved |
+| "What names do you know?" | Lists them all |
+| "Forget my wife's name." / "Forget Tom." | Deletes that one |
+
+With a wake word, put it first as usual ("Jarvis, remember that..."). Saying the same
+person again updates their name. The model is also told the names, so a request like
+"suggest a birthday message for my wife" can use "Sarah".
+
+Whisper may spell an unusual name differently from how you do. To fix one, edit
+`names.json` in any text editor. To forget everyone: `rm names.json`.
 
 ## Adding a skill
 Add a check to `skill()` in `skills.py` that returns a sentence, or `None` to let the

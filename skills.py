@@ -6,8 +6,14 @@ Return a string to answer, or None to let the model answer.
 
 from datetime import datetime
 
+import names
+
 
 def skill(text: str) -> str | None:
+    # Remembering and recalling names (see names.py).
+    answer = names.handle(text)
+    if answer:
+        return answer
     words = text.lower()
     now = datetime.now()
     if "time" in words:
@@ -18,5 +24,5 @@ def skill(text: str) -> str | None:
 
 
 if __name__ == "__main__":
-    for q in ["What time is it?", "What's the date today?", "Tell me a joke."]:
+    for q in ["What time is it?", "What's the date today?", "What names do you know?", "Tell me a joke."]:
         print(q, "->", skill(q))
