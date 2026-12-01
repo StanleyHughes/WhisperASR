@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 command -v brew >/dev/null || { echo "Install Homebrew first: https://brew.sh"; exit 1; }
-brew install whisper-cpp uv ollama portaudio
+brew install whisper-cpp uv portaudio
 
 mkdir -p models
 [ -f models/ggml-base.en.bin ] || curl -L -o models/ggml-base.en.bin \
@@ -17,7 +17,17 @@ mkdir -p models
 uv python install 3.12
 uv sync
 
-pgrep -x ollama >/dev/null || (ollama serve >/dev/null 2>&1 &) ; sleep 2
-ollama pull qwen3.5:4b
+MODEL="${LLM_MODEL:-qwen3.5:4b}"
+if [ -n "${OLLAMA_HOST:-}" ] && [[ "$OLLAMA_HOST" != *localhost* && "$OLLAMA_HOST" != *127.0.0.1* ]]; then
+  # Ollama runs on another machine: just check it's reachable and has the model.
+  echo "Using remote Ollama at $OLLAMA_HOST"
+  curl -fsS "$OLLAMA_HOST/api/tags" | grep -q "\"$MODEL\"" \
+    && echo "Found $MODEL there." \
+    || echo "WARNING: couldn't reach $OLLAMA_HOST or it doesn't have $MODEL. On that machine run: ollama pull $MODEL"
+else
+  brew install ollama
+  pgrep -x ollama >/dev/null || (ollama serve >/dev/null 2>&1 &) ; sleep 2
+  ollama pull "$MODEL"
+fi
 
-echo "Done. Start JARVIS with: uv run jarvis.py"
+echo "Done. Start JARVIS with: uv run jarvis.py   (keep the same OLLAMA_HOST set)"

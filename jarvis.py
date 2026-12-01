@@ -23,6 +23,8 @@ MODELS = os.path.join(HERE, "models")
 WHISPER_BIN = os.environ.get("WHISPER_BIN", "whisper-cli")
 WHISPER_MODEL = os.environ.get("WHISPER_MODEL", os.path.join(MODELS, "ggml-base.en.bin"))
 LLM_MODEL = os.environ.get("LLM_MODEL", "qwen3.5:4b")
+# Where Ollama runs. Default is this Mac; point it at another machine, e.g. http://192.168.1.50:11434
+OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
 KOKORO_MODEL = os.path.join(MODELS, "kokoro-v1.0.onnx")
 KOKORO_VOICES = os.path.join(MODELS, "voices-v1.0.bin")
 VOICE = os.environ.get("VOICE", "bm_george")
@@ -70,11 +72,12 @@ def transcribe(audio: np.ndarray) -> str:
 
 # ---------- Brain ----------
 history = [{"role": "system", "content": SYSTEM_PROMPT}]
+llm = ollama.Client(host=OLLAMA_HOST)
 
 
 def think(text: str) -> str:
     history.append({"role": "user", "content": text})
-    response = ollama.chat(model=LLM_MODEL, messages=history, think=False)
+    response = llm.chat(model=LLM_MODEL, messages=history, think=False)
     reply = response.message.content.strip()
     history.append({"role": "assistant", "content": reply})
     return reply
@@ -92,7 +95,7 @@ def speak(text: str) -> None:
 
 # ---------- Loop ----------
 def main() -> None:
-    print(f"JARVIS online (brain: {LLM_MODEL}). Say 'goodbye' to quit, Ctrl+C to force quit.")
+    print(f"JARVIS online (brain: {LLM_MODEL} at {OLLAMA_HOST}). Say 'goodbye' to quit, Ctrl+C to force quit.")
     speak("At your service.")
     while True:
         heard = transcribe(record())
