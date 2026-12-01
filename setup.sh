@@ -17,7 +17,7 @@ mkdir -p models
 uv python install 3.12
 uv sync
 
-MODEL="${LLM_MODEL:-qwen3.5:4b}"
+MODEL="${LLM_MODEL:-qwen3.5:2b}"
 if [ -n "${OLLAMA_HOST:-}" ] && [[ "$OLLAMA_HOST" != *localhost* && "$OLLAMA_HOST" != *127.0.0.1* ]]; then
   # Ollama runs on another machine: just check it's reachable and has the model.
   echo "Using remote Ollama at $OLLAMA_HOST"

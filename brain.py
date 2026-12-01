@@ -10,7 +10,7 @@ import os
 import ollama
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MODEL = os.environ.get("LLM_MODEL", "qwen3.5:4b")
+MODEL = os.environ.get("LLM_MODEL", "qwen3.5:2b")
 # Where Ollama runs. Default is this computer; point it at another machine,
 # e.g. OLLAMA_HOST=http://192.168.1.50:11434 for the GX10.
 OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434")

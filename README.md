@@ -6,7 +6,7 @@ Nothing leaves your Mac: no API keys, no cloud.
 | Part  | Tool                                  |
 |-------|---------------------------------------|
 | Ears  | whisper.cpp (`whisper-cli`, base.en)  |
-| Brain | Ollama + `qwen3.5:4b`, thinking off (on this Mac or another machine) |
+| Brain | Ollama + `qwen3.5:2b`, thinking off (on this Mac or another machine) |
 | Mouth | Kokoro via kokoro-onnx, voice `bm_george` |
 | Mic/speaker | sounddevice                     |
 
@@ -40,7 +40,7 @@ Test one piece at a time, so if something breaks you know which one. Run everyth
 from this folder in Terminal.
 
 **1. Setup.** If Ollama runs on the GX10, first `export OLLAMA_HOST=http://<GX10-IP>:11434`.
-Then `./setup.sh`. It should end with "Done" (and, for the GX10, "Found qwen3.5:4b there").
+Then `./setup.sh`. It should end with "Done" (and, for the GX10, "Found qwen3.5:2b there").
 
 **2. Mouth (speakers).** `uv run mouth.py`. You should hear a British voice say
 "Good evening. I am JARVIS..."
@@ -77,7 +77,7 @@ hearing and speaking, and the thinking happens there.
    #   [Service]
    #   Environment="OLLAMA_HOST=0.0.0.0:11434"
    sudo systemctl restart ollama
-   ollama pull qwen3.5:4b
+   ollama pull qwen3.5:2b
    ```
 2. On the Mac, point JARVIS at it (use the GX10's address from `hostname -I`):
    ```bash
@@ -137,7 +137,7 @@ Add a check to `skill()` in `skills.py` that returns a sentence, or `None` to le
 model answer. The video suggests weather, timers and opening your own apps next.
 
 ## Tweaks
-- Smaller/faster brain: `LLM_MODEL=qwen3.5:2b uv run main.py`
+- Bigger, more accurate brain (the video's choice): `LLM_MODEL=qwen3.5:4b uv run main.py` (run `ollama pull qwen3.5:4b` first)
 - Better transcription: download `ggml-small.en.bin` and set `WHISPER_MODEL=models/ggml-small.en.bin`
 - Different voice: see [Changing the voice](#changing-the-voice)
 
@@ -145,3 +145,4 @@ model answer. The video suggests weather, timers and opening your own apps next.
 - Push-to-talk by default (Enter to start and stop) instead of a fixed 5 seconds; `RECORD_SECONDS=5` gives the video's behaviour.
 - `OLLAMA_HOST` lets the brain run on another machine.
 - whisper.cpp from Homebrew instead of building it with cmake; it uses Apple's Metal GPU automatically.
+- Uses `qwen3.5:2b` by default for speed. The video picked the 4B model because the 2B one sometimes got facts wrong; switch with `LLM_MODEL=qwen3.5:4b`.
