@@ -18,7 +18,7 @@ Nothing leaves your Mac: no API keys, no cloud.
 | `brain.py` | Talks to Ollama; the message list is the memory |
 | `wake.py` | Wake word: matching it, and changing it while JARVIS runs |
 | `names.py` | Names skill: remembers people's and pets' names for good |
-| `skills.py` | Answers what the model can't know (time, date) in code |
+| `skills.py` | Skills answered by code (time, date, names, wake word, show skills) |
 | `main.py` | The loop: listen, hear, think, speak, with a stopwatch per step |
 | `demo_voice.py` | Makes five demo questions with a second voice (`af_heart`) |
 
@@ -220,9 +220,32 @@ person again updates their name. The model is also told the names, so a request 
 Whisper may spell an unusual name differently from how you do. To fix one, edit
 `names.json` in any text editor. To forget everyone: `rm names.json`.
 
+## Show skills
+Say **"Show skills"** (or "What skills do you have?" / "What can you do?") and JARVIS
+prints every skill with the phrases that use it, then says a short summary. You can also
+print the list without starting JARVIS: `uv run skills.py`.
+
+The list is built from the skills themselves, so a skill you add shows up automatically.
+
 ## Adding a skill
-Add a check to `skill()` in `skills.py` that returns a sentence, or `None` to let the
-model answer. The video suggests weather, timers and opening your own apps next.
+Skills live in `skills.py`. Each one is a function that gets what you said and returns
+a sentence to say, or `None` to let the next skill (and finally the model) answer.
+
+1. Write the function, for example:
+   ```python
+   def coin_skill(text: str) -> str | None:
+       if "flip a coin" in text.lower():
+           return random.choice(["Heads, sir.", "Tails, sir."])
+       return None
+   ```
+2. Add it to the `SKILLS` list with a name, what it does, and example phrases:
+   ```python
+   Skill("Coin flip", "Flips a coin", ["Flip a coin"], coin_skill),
+   ```
+   Skills are tried from the top of the list down, and the first one that answers wins.
+
+"Show skills" will now include it. The video suggests weather, timers and opening your
+own apps next.
 
 ## Tweaks
 - Bigger, more accurate brain: see [Choosing the model](#choosing-the-model)

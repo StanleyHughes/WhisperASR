@@ -74,8 +74,8 @@ def listen() -> str | None:
 
 def turn(heard: str) -> None:
     start = time.perf_counter()
-    # Wake word commands first, then skills, and only then the model.
-    answer = wake.command(heard) or skill(heard) or think(heard)
+    # Skills first (including wake word commands), and only then the model.
+    answer = skill(heard) or think(heard)
     t_think = time.perf_counter()
     print(f"JARVIS ({t_think - start:.1f}s): {answer}")
     say(answer)
